@@ -1,0 +1,33 @@
+# Local Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local tools and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local runtime databases, exports and logs
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.log
+.local/
+data/
+backups/
