@@ -87,3 +87,25 @@ def resolve(dsn,a,rid,data:ResolutionCreate):
         row=c.execute("INSERT INTO reconciliation_resolution(id,result_id,actor_id,decision,comment) VALUES(%s,%s,%s,%s,%s) RETURNING *",(uuid4(),rid,a['id'],data.decision,data.comment)).fetchone()
         audit(c,"RECONCILIATION_RESOLUTION",data.decision,a['id'])
         return row
+def resolution_list(dsn,a,rid,offset,limit):
+    require(a,'finance')
+    with connect(dsn) as c:
+        if not c.execute("SELECT 1 FROM reconciliation_result WHERE id=%s",(rid,)).fetchone():missing()
+        rows=c.execute("SELECT * FROM reconciliation_resolution WHERE result_id=%s ORDER BY created_at DESC,id LIMIT %s OFFSET %s",(rid,limit+1,offset)).fetchall()
+        return dict(items=rows[:limit],has_more=len(rows)>limit)
+def summary(dsn,a,bid):
+    require(a,'finance')
+    with connect(dsn) as c:
+        if not c.execute("SELECT 1 FROM reconciliation_batch WHERE id=%s",(bid,)).fetchone():missing()
+        rows=c.execute("SELECT result,difference FROM reconciliation_result WHERE batch_id=%s",(bid,)).fetchall()
+    counts={s:0 for s in ('MATCHED','MISSING_EXTERNAL','MISSING_INTERNAL','ATTRIBUTE_MISMATCH')};totals={}
+    for row in rows:
+        counts[row['result']]+=1
+        for side in ('internal','external'):
+            x=row['difference'].get(side)
+            if not x:continue
+            key=(x['merchant_code'],x['currency_code'])
+            t=totals.setdefault(key,dict(merchant_code=key[0],currency_code=key[1],internal_captures=0,internal_refunds=0,internal_net=0,external_captures=0,external_refunds=0,external_net=0,internal_count=0,external_count=0))
+            amount=x['amount_minor'];is_cap=x['kind']=='CAPTURE'
+            t[side+('_captures' if is_cap else '_refunds')]+=amount;t[side+'_net']+=amount if is_cap else -amount;t[side+'_count']+=1
+    return dict(counts=counts,totals=[totals[k] for k in sorted(totals)])

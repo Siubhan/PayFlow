@@ -33,10 +33,14 @@ def build():
     add("/api/payments/{payment_id}/operations","post","Accept payment operation",auth,c.OperationView,c.CommandCreate,[ident("payment_id"),idem],code="202")
     add("/api/payments/{payment_id}/operations","get","Operation history",auth,c.OperationList,params=[ident("payment_id"),*paging])
     add("/api/operations/{operation_id}","get","Read operation",auth,c.OperationView,params=[ident("operation_id")])
+    add("/api/payments/{payment_id}/journal","get","Journal of confirmed payment operations",auth,c.JournalList,params=[ident("payment_id"),*paging])
     add("/api/reconciliation","post","Import provider register and compare",auth,c.BatchView,c.ReconciliationImport,code="201")
     add("/api/reconciliation","get","List reconciliation batches",auth,c.BatchList,params=paging)
     add("/api/reconciliation/{batch_id}/results","get","List reconciliation differences",auth,c.ResultList,params=[ident("batch_id"),*paging])
+    add("/api/reconciliation/{batch_id}/summary","get","Totals by merchant and currency",auth,c.ReconciliationSummary,params=[ident("batch_id")])
+    add("/api/reconciliation/register","get","Download simulator register",auth,None,params=[ident("period_from","query",fmt="date-time"),ident("period_to","query",fmt="date-time")],csv=True)
     add("/api/reconciliation/results/{result_id}/resolutions","post","Record decision",auth,c.ResolutionView,c.ResolutionCreate,[ident("result_id")],code="201")
+    add("/api/reconciliation/results/{result_id}/resolutions","get","Read resolution history",auth,c.ResolutionList,params=[ident("result_id"),*paging])
     add("/internal/provider-events","post","Receive signed provider notification",event,c.Ack,c.ProviderEvent,[timestamp])
     provider_paths={}
     gateway_paths=paths

@@ -26,9 +26,10 @@ class Worker:
             if not row:return None
             return c.execute(f"""UPDATE {table} SET attempts=attempts+1,lease_token=%s,lease_until=now()+interval '30 seconds'
                             WHERE {key}=%s RETURNING *""",(lease,row[key])).fetchone()
-    def retry(self,table,key,row):
+    def retry(self,table,key,row,reason=None):
         assert (table,key) in [('provider_command','operation_id'),('merchant_event','id'),('provider_event','id')]
         with connect(self.dsn) as c:
+            if table=='provider_command':c.execute("UPDATE provider_command SET last_error=%s WHERE operation_id=%s AND lease_token=%s",(reason,row[key],row['lease_token']))
             c.execute(f"UPDATE {table} SET lease_token=NULL,lease_until=NULL,available_at=now()+%s*interval '1 second' WHERE {key}=%s AND lease_token=%s",
                       (min(60,2**min(row['attempts'],6)),row[key],row['lease_token']))
     def command_once(self):
@@ -53,11 +54,11 @@ class Worker:
                     resp=client.post(self.provider_url+'/internal/operations',headers=self.headers,json=req.model_dump(mode='json'))
                     resp.raise_for_status();result=ProviderResult.model_validate(resp.json())
                 apply_result(self.dsn,result)
-        except (httpx.HTTPError,ValueError,DomainError):
+        except (httpx.HTTPError,ValueError,DomainError) as exc:
             # Network failure and malformed or conflicting result are not an explicit financial refusal.
             with connect(self.dsn) as c:
                 c.execute("UPDATE operation SET state='PENDING' WHERE id=%s AND state='ACCEPTED'",(oid,))
-            self.retry('provider_command','operation_id',row)
+            self.retry('provider_command','operation_id',row,type(exc).__name__)
         return True
     def deliver_once(self,kind):
         if kind=='merchant':

@@ -692,6 +692,104 @@
         "title": "OperationList",
         "type": "object"
       },
+      "JournalEntryView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "postings": {
+            "items": {
+              "$ref": "#/components/schemas/JournalPostingView"
+            },
+            "title": "Postings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "operation_id",
+          "currency_code",
+          "occurred_at",
+          "postings"
+        ],
+        "title": "JournalEntryView",
+        "type": "object"
+      },
+      "JournalPostingView": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "enum": [
+              "PROVIDER_CLEARING",
+              "MERCHANT_CLEARING"
+            ],
+            "title": "Account",
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "D",
+              "C"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account",
+          "side",
+          "amount_minor"
+        ],
+        "title": "JournalPostingView",
+        "type": "object"
+      },
+      "JournalList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "JournalList",
+        "type": "object"
+      },
       "BatchView": {
         "additionalProperties": false,
         "properties": {
@@ -860,6 +958,94 @@
         "title": "ResultList",
         "type": "object"
       },
+      "SummaryRow": {
+        "additionalProperties": false,
+        "properties": {
+          "merchant_code": {
+            "title": "Merchant Code",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "internal_captures": {
+            "title": "Internal Captures",
+            "type": "integer"
+          },
+          "internal_refunds": {
+            "title": "Internal Refunds",
+            "type": "integer"
+          },
+          "internal_net": {
+            "title": "Internal Net",
+            "type": "integer"
+          },
+          "external_captures": {
+            "title": "External Captures",
+            "type": "integer"
+          },
+          "external_refunds": {
+            "title": "External Refunds",
+            "type": "integer"
+          },
+          "external_net": {
+            "title": "External Net",
+            "type": "integer"
+          },
+          "internal_count": {
+            "title": "Internal Count",
+            "type": "integer"
+          },
+          "external_count": {
+            "title": "External Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "merchant_code",
+          "currency_code",
+          "internal_captures",
+          "internal_refunds",
+          "internal_net",
+          "external_captures",
+          "external_refunds",
+          "external_net",
+          "internal_count",
+          "external_count"
+        ],
+        "title": "SummaryRow",
+        "type": "object"
+      },
+      "ReconciliationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryRow"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "counts",
+          "totals"
+        ],
+        "title": "ReconciliationSummary",
+        "type": "object"
+      },
       "ResolutionView": {
         "additionalProperties": false,
         "properties": {
@@ -930,6 +1116,28 @@
           "comment"
         ],
         "title": "ResolutionCreate",
+        "type": "object"
+      },
+      "ResolutionList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResolutionView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "ResolutionList",
         "type": "object"
       },
       "ProviderResult": {

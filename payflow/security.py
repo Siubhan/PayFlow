@@ -1,4 +1,4 @@
-import os,hashlib,hmac,json,time
+import os,hashlib,hmac,json,time,re
 from secrets import token_hex
 from datetime import datetime
 from uuid import UUID
@@ -22,7 +22,7 @@ def signed_headers(secret,body):
     ts=str(int(time.time()))
     return {"Content-Type":"application/json","X-Event-Timestamp":ts,"X-Event-Signature":signature(secret,body,ts)}
 def verify_event(secret,body,ts,provided,now=None):
-    if not ts or not provided or len(ts)>12 or not ts.isascii() or not ts.isdecimal() or len(provided)!=64:return False
+    if not ts or not provided or len(ts)>12 or not ts.isascii() or not ts.isdecimal() or not re.fullmatch(r'[0-9a-f]{64}',provided):return False
     if abs(int(ts)-(time.time() if now is None else now))>300:return False
     return hmac.compare_digest(signature(secret,body,ts),provided)
 def required_secret(name):

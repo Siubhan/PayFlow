@@ -139,3 +139,33 @@ class ResolutionView(Strict):
     created_at: AwareDatetime
 class Ack(Strict):
     ok: bool
+class JournalPostingView(Strict):
+    account: Literal["PROVIDER_CLEARING","MERCHANT_CLEARING"]
+    side: Literal["D","C"]
+    amount_minor: int
+class JournalEntryView(Strict):
+    id: UUID
+    operation_id: UUID
+    currency_code: Currency
+    occurred_at: AwareDatetime
+    postings: list[JournalPostingView]
+class JournalList(Strict):
+    items: list[JournalEntryView]
+    has_more: bool
+class ResolutionList(Strict):
+    items: list[ResolutionView]
+    has_more: bool
+class SummaryRow(Strict):
+    merchant_code: str
+    currency_code: Currency
+    internal_captures: int
+    internal_refunds: int
+    internal_net: int
+    external_captures: int
+    external_refunds: int
+    external_net: int
+    internal_count: int
+    external_count: int
+class ReconciliationSummary(Strict):
+    counts: dict[str,int]
+    totals: list[SummaryRow]

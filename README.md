@@ -17,6 +17,7 @@
 - [OpenAPI](docs/api/README.md)
 - [Диаграммы последовательностей](docs/sequence/README.md)
 - [Приёмочные сценарии](docs/acceptance.md)
+- [Локальный запуск с Docker и без него](docs/run.md)
 
 ## План
 

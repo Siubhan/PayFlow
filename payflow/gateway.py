@@ -100,6 +100,7 @@ def apply_result_tx(c,r:ProviderResult):
     if (r.gateway_payment_id,r.merchant_code,r.kind,r.amount_minor,r.currency_code)!=(p['id'],p['merchant_code'],o['kind'],o['amount_minor'],o['currency_code']):conflict("provider_result_mismatch")
     if (r.state=='FAILED') != bool(r.failure_code):conflict("provider_result_invalid")
     if o['state'] in ('SUCCEEDED','FAILED'):
+        if r.kind=='AUTHORIZE' and r.state=='SUCCEEDED' and p['authorization_expires_at']!=r.authorization_expires_at:conflict('provider_result_conflict')
         if (o['state'],o['provider_operation_id'],o['provider_occurred_at'],o['failure_code'])!=(r.state,r.id,r.occurred_at,r.failure_code):conflict("provider_result_conflict")
         return False
     # Authorization result expiry must be meaningful for successful AUTHORIZE.
@@ -159,3 +160,14 @@ def confirm_expiry(dsn,r:ProviderPaymentView):
         row=c.execute("UPDATE payment SET status='EXPIRED',version=version+1,updated_at=now() WHERE id=%s RETURNING *",(p['id'],)).fetchone()
         emit(c,row,p['merchant_code'],None);audit(c,"EXPIRE","confirmed",None,p['id'])
         return True
+def journal_list(dsn,a,pid,offset,limit):
+    with connect(dsn) as c:
+        payment_owned(c,a,pid)
+        rows=c.execute("""SELECT e.id,e.operation_id,e.currency_code,e.occurred_at FROM journal_entry e
+          JOIN operation o ON o.id=e.operation_id WHERE o.payment_id=%s AND e.merchant_id=%s
+          ORDER BY e.occurred_at,e.id LIMIT %s OFFSET %s""",(pid,a['merchant_id'],limit+1,offset)).fetchall()
+        ids=[r['id'] for r in rows[:limit]]
+        postings=c.execute("SELECT entry_id,account,side,amount_minor FROM journal_posting WHERE entry_id=ANY(%s::uuid[]) ORDER BY side DESC,account",(ids,)).fetchall()
+        indexed={eid:[] for eid in ids}
+        for item in postings:indexed[item.pop('entry_id')].append(item)
+        return dict(items=[{**r,"postings":indexed[r['id']]} for r in rows[:limit]],has_more=len(rows)>limit)
