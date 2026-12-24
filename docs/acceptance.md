@@ -41,3 +41,29 @@
 | TC-35 | Пакет/сообщение превышает допустимый размер | отказ до обработки | NFR-04 |
 
 Сценарии могут покрываться одним параметризованным тестом или несколькими проверками; фактическое количество pytest tests не равно количеству TC.
+
+
+## Фактическое покрытие 0.1.0
+
+24 pytest-проверки на реальных PostgreSQL, файлы [test_core.py](../tests/test_core.py) и [test_http.py](../tests/test_http.py); [браузерный сценарий](../scripts/browser_smoke.py); [замеры](performance/README.md). Связи с тестовыми функциями:
+
+| Тест | Сценарии |
+| --- | --- |
+| test_create_and_scope, test_http_roles_and_limits | TC-01,02,03,15,30,31,35 |
+| test_happy_path_and_reconcile | TC-04,06,10,11,26 |
+| test_decline_and_void | TC-05,08 |
+| test_idempotent_lost_response_and_events | TC-13 (конфликт при pending),16,17,19,20 |
+| test_concurrent_refunds, test_concurrent_capture_void | TC-12,13 |
+| test_rejected_refund_releases_limit | TC-14 |
+| test_expiry_confirmed_by_provider | TC-09 |
+| test_journal_guard | TC-23,24 |
+| test_signature_validation, test_http_provider_lost_response_and_webhook | TC-15,16,18,19 |
+| test_worker_recovers_after_restart_from_provider_status, test_outbox_receiver_replay | TC-16,21 |
+| test_reconcile_discrepancies, test_register_rejects_duplicate_and_invalid_amount | TC-25,27,28 |
+| test_contract_paths, generate_contract / Swagger Parser | TC-34 (схемы и пути) |
+| browser_smoke | TC-10,16,19,26,32; UI двух ролей и 390px |
+| test_invalid_capture_and_filter_paging | TC-07,22,29 |
+| test_money_rejects_non_minor_units | TC-31 |
+| benchmark | TC-33 |
+
+Частичное покрытие: TC-22 (проверены основные фильтры, но не все сочетания), TC-29 (аудит и correlation проверены, инфраструктурные логи и метрики не исследованы), TC-31 (проверены основные классы ошибочных сумм). TC-34 проверяет генерацию и набор операций, но не полный конформанс всех вариантов ответов. Windows остаётся для ручной приёмки.

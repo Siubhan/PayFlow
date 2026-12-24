@@ -144,3 +144,27 @@ def test_reconcile_discrepancies(stores,actors):
     assert {x['result'] for x in rs}=={'MISSING_EXTERNAL','MISSING_INTERNAL','ATTRIBUTE_MISMATCH'}
     r.resolve(stores[0],actors['finance'],rs[0]['id'],ResolutionCreate(decision='INVESTIGATE',comment='verify'))
     assert_clean(stores[0])
+def test_register_rejects_duplicate_and_invalid_amount(stores,actors):
+    at=datetime.now(timezone.utc)
+    line=f"{uuid4()},a,CAPTURE,100,RUB,{at.isoformat()}"
+    header=','.join(r.FIELDS)
+    for raw in [header+'\n'+line+'\n'+line+'\n',header+'\n'+line.replace(',100,',',1.0,')+'\n']:
+        with pytest.raises(DomainError) as e:
+            r.import_batch(stores[0],actors['finance'],ReconciliationImport(period_from=at-timedelta(days=1),period_to=at+timedelta(days=1),csv=raw))
+        assert e.value.status==422
+def test_invalid_capture_and_filter_paging(stores,actors):
+    pay=create(stores,actors)
+    with pytest.raises(DomainError):accept(stores,actors,pay,'CAPTURE',1000,'bad-created')
+    execute(stores,pay,accept(stores,actors,pay,'AUTHORIZE',100000,'auth'))
+    with pytest.raises(DomainError):accept(stores,actors,pay,'CAPTURE',100001,'over')
+    execute(stores,pay,accept(stores,actors,pay,'CAPTURE',80000,'cap'))
+    with pytest.raises(DomainError):accept(stores,actors,pay,'CAPTURE',100,'duplicate')
+    for i in range(3):g.create_payment(stores[0],actors['a'],f'new-{i}',PaymentCreate(order_ref=f'ORD-{i}',currency_code='EUR',amount_minor=1000))
+    x=g.payment_list(stores[0],actors['a'],0,2,status='CREATED');assert len(x['items'])==2 and x['has_more']
+    y=g.payment_list(stores[0],actors['a'],2,2,status='CREATED');assert len(y['items'])==1 and not y['has_more']
+    assert g.payment_list(stores[0],actors['a'],0,2,order_ref='ORD-2')['items'][0]['order_ref']=='ORD-2'
+    assert g.payment_list(stores[0],actors['b'],0,2)['items']==[]
+    with connect(stores[0]) as db:
+        events=db.execute("SELECT action,outcome,operation_id FROM audit_log WHERE payment_id=%s ORDER BY id",(pay['id'],)).fetchall()
+        assert {e['action'] for e in events}=={'CREATE','AUTHORIZE','CAPTURE'}
+        assert any(e['outcome']=='SUCCEEDED' and e['operation_id'] for e in events)

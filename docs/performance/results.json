@@ -1,0 +1,29 @@
+{
+  "postgres": "17.12",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpus": 9,
+  "clients": 20,
+  "counts": {
+    "payments": 100000,
+    "commands": 100,
+    "payment_discrepancies": 0,
+    "journal_discrepancies": 0
+  },
+  "warm_read_roundtrip": {
+    "n": 200,
+    "p50_ms": 2.509,
+    "p95_ms": 6.821,
+    "max_ms": 16.819
+  },
+  "accept_command_including_connection": {
+    "n": 100,
+    "p50_ms": 33.058,
+    "p95_ms": 49.822,
+    "max_ms": 59.464
+  },
+  "accept_lock_samples": {
+    "samples": 13,
+    "active_observations": 48,
+    "lock_wait_observations": 0
+  }
+}
