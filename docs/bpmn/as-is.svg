@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1473" height="554" viewBox="0 0 1473 554" role="img">
+  <title>AS-IS · гипотеза</title>
+  <rect width="1473" height="554" fill="#f7f9fc" />
+  <text x="24" y="38" fill="#10243a" font-size="22" font-family="Arial, sans-serif" font-weight="700">AS-IS · гипотеза</text>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#45617b" />
+    </marker>
+  </defs>
+  <rect x="12" y="80" width="1449" height="154" fill="#ffffff" stroke="#c7d5e0" />
+  <rect x="12" y="80" width="130" height="154" fill="#e1eaf2" stroke="#c7d5e0" />
+  <text x="77" y="146" fill="#22334a" font-size="13" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="77" dy="0">Магазин</tspan>
+  </text>
+  <rect x="12" y="234" width="1449" height="154" fill="#edf4fa" stroke="#c7d5e0" />
+  <rect x="12" y="234" width="130" height="154" fill="#e1eaf2" stroke="#c7d5e0" />
+  <text x="77" y="300" fill="#22334a" font-size="13" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="77" dy="0">Провайдер</tspan>
+  </text>
+  <rect x="12" y="388" width="1449" height="154" fill="#ffffff" stroke="#c7d5e0" />
+  <rect x="12" y="388" width="130" height="154" fill="#e1eaf2" stroke="#c7d5e0" />
+  <text x="77" y="454" fill="#22334a" font-size="13" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="77" dy="0">Оператор</tspan>
+  </text>
+  <polyline points="253.0,144.0 379.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="535.0,144.0 568.0,144.0 568.0,298.0 601.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="757.0,298.0 817.0,298.0 817.0,144.0 877.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="925.0,144.0 1045.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="985.0" y="135.0" fill="#173c60" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="985.0" dy="0">Да</tspan>
+  </text>
+  <polyline points="1201.0,144.0 1327.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="925.0,144.0 985.0,144.0 985.0,452.0 1045.0,452.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="1013.0" y="293.0" fill="#173c60" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1013.0" dy="0">Нет</tspan>
+  </text>
+  <polyline points="1201.0,452.0 1327.0,452.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <circle cx="235.0" cy="144.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="1.8" />
+  <text x="235.0" y="178.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="235.0" dy="0">Заказ готов к оплате</tspan>
+  </text>
+  <rect x="379.0" y="111.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="457.0" y="148.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="457.0" dy="0">Отправить запрос</tspan>
+  </text>
+  <rect x="601.0" y="265.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="679.0" y="302.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="679.0" dy="0">Выполнить операцию</tspan>
+  </text>
+  <polygon points="901.0,120.0 925.0,144.0 901.0,168.0 877.0,144.0" fill="#fff1d2" stroke="#a57929" stroke-width="1.7" />
+  <path d="M893.0,136.0 L909.0,152.0 M909.0,136.0 L893.0,152.0" stroke="#a57929" stroke-width="2" />
+  <text x="901.0" y="184.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="901.0" dy="0">Ответ получен?</tspan>
+  </text>
+  <rect x="1045.0" y="111.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="1123.0" y="141.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1123.0" dy="0">Обновить статус</tspan>
+    <tspan x="1123.0" dy="14">заказа</tspan>
+  </text>
+  <circle cx="1345.0" cy="144.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="3" />
+  <text x="1345.0" y="178.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1345.0" dy="0">Статус известен</tspan>
+  </text>
+  <rect x="1045.0" y="419.0" width="156" height="66" rx="8" fill="#ffffff" stroke="#457295" stroke-width="1.6" />
+  <text x="1123.0" y="449.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1123.0" dy="0">Уточнить по реестру</tspan>
+    <tspan x="1123.0" dy="14">вручную</tspan>
+  </text>
+  <circle cx="1345.0" cy="452.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="3" />
+  <text x="1345.0" y="486.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1345.0" dy="0">Результат уточняется</tspan>
+  </text>
+</svg>

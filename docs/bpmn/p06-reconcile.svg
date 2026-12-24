@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2361" height="554" viewBox="0 0 2361 554" role="img">
+  <title>P06 · Финансовая сверка</title>
+  <rect width="2361" height="554" fill="#f7f9fc" />
+  <text x="24" y="38" fill="#10243a" font-size="22" font-family="Arial, sans-serif" font-weight="700">P06 · Финансовая сверка</text>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#45617b" />
+    </marker>
+  </defs>
+  <rect x="12" y="80" width="2337" height="154" fill="#ffffff" stroke="#c7d5e0" />
+  <rect x="12" y="80" width="130" height="154" fill="#e1eaf2" stroke="#c7d5e0" />
+  <text x="77" y="146" fill="#22334a" font-size="13" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="77" dy="0">Финансовый</tspan>
+    <tspan x="77" dy="15">оператор</tspan>
+  </text>
+  <rect x="12" y="234" width="2337" height="154" fill="#edf4fa" stroke="#c7d5e0" />
+  <rect x="12" y="234" width="130" height="154" fill="#e1eaf2" stroke="#c7d5e0" />
+  <text x="77" y="300" fill="#22334a" font-size="13" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="77" dy="0">PayFlow</tspan>
+  </text>
+  <rect x="12" y="388" width="2337" height="154" fill="#ffffff" stroke="#c7d5e0" />
+  <rect x="12" y="388" width="130" height="154" fill="#e1eaf2" stroke="#c7d5e0" />
+  <text x="77" y="454" fill="#22334a" font-size="13" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="77" dy="0">Провайдер</tspan>
+  </text>
+  <polyline points="253.0,144.0 316.0,144.0 316.0,452.0 379.0,452.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="535.0,452.0 568.0,452.0 568.0,144.0 601.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="757.0,144.0 790.0,144.0 790.0,298.0 823.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="979.0,298.0 1099.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="1147.0,298.0 1237.0,298.0 1237.0,144.0 1327.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="1265.0" y="216.0" fill="#173c60" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1265.0" dy="0">Нет</tspan>
+  </text>
+  <polyline points="1147.0,298.0 1267.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="1207.0" y="289.0" fill="#173c60" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1207.0" dy="0">Да</tspan>
+  </text>
+  <polyline points="1423.0,298.0 1543.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="1591.0,298.0 1771.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="1681.0" y="289.0" fill="#173c60" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1681.0" dy="0">Нет</tspan>
+  </text>
+  <polyline points="1591.0,298.0 1651.0,298.0 1651.0,144.0 1711.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="1679.0" y="216.0" fill="#173c60" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1679.0" dy="0">Да</tspan>
+  </text>
+  <polyline points="1867.0,144.0 1900.0,144.0 1900.0,298.0 1933.0,298.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <polyline points="2089.0,298.0 2152.0,298.0 2152.0,144.0 2215.0,144.0" fill="none" stroke="#45617b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <circle cx="235.0" cy="144.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="1.8" />
+  <text x="235.0" y="178.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="235.0" dy="0">Закрыт период сверки</tspan>
+  </text>
+  <rect x="379.0" y="419.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="457.0" y="449.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="457.0" dy="0">Выгрузить реестр</tspan>
+    <tspan x="457.0" dy="14">CAPTURE и REFUND</tspan>
+  </text>
+  <rect x="601.0" y="111.0" width="156" height="66" rx="8" fill="#ffffff" stroke="#457295" stroke-width="1.6" />
+  <text x="679.0" y="141.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="679.0" dy="0">Импортировать дату и</tspan>
+    <tspan x="679.0" dy="14">файл</tspan>
+  </text>
+  <rect x="823.0" y="265.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="901.0" y="295.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="901.0" dy="0">Проверить формат,</tspan>
+    <tspan x="901.0" dy="14">ID, хеш и даты</tspan>
+  </text>
+  <polygon points="1123.0,274.0 1147.0,298.0 1123.0,322.0 1099.0,298.0" fill="#fff1d2" stroke="#a57929" stroke-width="1.7" />
+  <path d="M1115.0,290.0 L1131.0,306.0 M1131.0,290.0 L1115.0,306.0" stroke="#a57929" stroke-width="2" />
+  <text x="1123.0" y="338.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1123.0" dy="0">Импорт допустим?</tspan>
+  </text>
+  <circle cx="1345.0" cy="144.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="3" />
+  <text x="1345.0" y="178.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1345.0" dy="0">Ошибки импорта</tspan>
+  </text>
+  <rect x="1267.0" y="265.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="1345.0" y="295.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1345.0" dy="0">Сопоставить ID и</tspan>
+    <tspan x="1345.0" dy="14">атрибуты</tspan>
+  </text>
+  <polygon points="1567.0,274.0 1591.0,298.0 1567.0,322.0 1543.0,298.0" fill="#fff1d2" stroke="#a57929" stroke-width="1.7" />
+  <path d="M1559.0,290.0 L1575.0,306.0 M1575.0,290.0 L1559.0,306.0" stroke="#a57929" stroke-width="2" />
+  <text x="1567.0" y="338.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1567.0" dy="0">Есть расхождения?</tspan>
+  </text>
+  <circle cx="1789.0" cy="298.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="3" />
+  <text x="1789.0" y="332.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1789.0" dy="0">Реестр совпадает</tspan>
+  </text>
+  <rect x="1711.0" y="111.0" width="156" height="66" rx="8" fill="#ffffff" stroke="#457295" stroke-width="1.6" />
+  <text x="1789.0" y="141.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="1789.0" dy="0">Разобрать</tspan>
+    <tspan x="1789.0" dy="14">расхождения</tspan>
+  </text>
+  <rect x="1933.0" y="265.0" width="156" height="66" rx="8" fill="#e1f1fc" stroke="#457295" stroke-width="1.6" />
+  <text x="2011.0" y="295.0" fill="#22334a" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="2011.0" dy="0">Записать решение без</tspan>
+    <tspan x="2011.0" dy="14">правки журнала</tspan>
+  </text>
+  <circle cx="2233.0" cy="144.0" r="18.0" fill="#e8f5ee" stroke="#378260" stroke-width="3" />
+  <text x="2233.0" y="178.0" fill="#22334a" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">
+    <tspan x="2233.0" dy="0">Решение / повтор сверки</tspan>
+  </text>
+</svg>

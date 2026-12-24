@@ -1,0 +1,173 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_p04-events" targetNamespace="https://payflow.example/bpmn">
+  <bpmn:process id="Process" name="P04 · Доставка уведомления" isExecutable="false">
+    <bpmn:laneSet id="LaneSet">
+      <bpmn:lane id="Lane0" name="PayFlow: доставка">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>send</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>mark</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane1" name="Магазин">
+        <bpmn:flowNodeRef>recv</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ack</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane2" name="PayFlow: повтор">
+        <bpmn:flowNodeRef>error</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>retry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>later</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Outbox не доставлен">
+      <bpmn:outgoing>Flow0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="send" name="Подписать и отправить событие">
+      <bpmn:incoming>Flow0</bpmn:incoming>
+      <bpmn:outgoing>Flow1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="recv" name="Проверить подпись, ID и версию">
+      <bpmn:incoming>Flow1</bpmn:incoming>
+      <bpmn:outgoing>Flow2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="valid" name="Событие принято?">
+      <bpmn:incoming>Flow2</bpmn:incoming>
+      <bpmn:outgoing>Flow3</bpmn:outgoing>
+      <bpmn:outgoing>Flow4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ack" name="Подтвердить 2xx (включая дубль)">
+      <bpmn:incoming>Flow3</bpmn:incoming>
+      <bpmn:outgoing>Flow5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="error" name="Ошибка / истёк тайм-аут">
+      <bpmn:incoming>Flow4</bpmn:incoming>
+      <bpmn:outgoing>Flow6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="mark" name="Отметить доставку">
+      <bpmn:incoming>Flow5</bpmn:incoming>
+      <bpmn:outgoing>Flow7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="retry" name="Назначить повтор с тем же ID">
+      <bpmn:incoming>Flow6</bpmn:incoming>
+      <bpmn:outgoing>Flow8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="Доставлено">
+      <bpmn:incoming>Flow7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="later" name="Ожидает повторной доставки">
+      <bpmn:incoming>Flow8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow0" sourceRef="start" targetRef="send" />
+    <bpmn:sequenceFlow id="Flow1" sourceRef="send" targetRef="recv" />
+    <bpmn:sequenceFlow id="Flow2" sourceRef="recv" targetRef="valid" />
+    <bpmn:sequenceFlow id="Flow3" sourceRef="valid" targetRef="ack" name="Да" />
+    <bpmn:sequenceFlow id="Flow4" sourceRef="valid" targetRef="error" name="Нет" />
+    <bpmn:sequenceFlow id="Flow5" sourceRef="ack" targetRef="mark" />
+    <bpmn:sequenceFlow id="Flow6" sourceRef="error" targetRef="retry" />
+    <bpmn:sequenceFlow id="Flow7" sourceRef="mark" targetRef="end" />
+    <bpmn:sequenceFlow id="Flow8" sourceRef="retry" targetRef="later" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Process">
+      <bpmndi:BPMNShape id="Lane0_di" bpmnElement="Lane0" isHorizontal="true">
+        <dc:Bounds x="12" y="80" width="1671" height="154" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane1_di" bpmnElement="Lane1" isHorizontal="true">
+        <dc:Bounds x="12" y="234" width="1671" height="154" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane2_di" bpmnElement="Lane2" isHorizontal="true">
+        <dc:Bounds x="12" y="388" width="1671" height="154" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow0_di" bpmnElement="Flow0">
+        <di:waypoint x="253.0" y="144.0" />
+        <di:waypoint x="379.0" y="144.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow1_di" bpmnElement="Flow1">
+        <di:waypoint x="535.0" y="144.0" />
+        <di:waypoint x="568.0" y="144.0" />
+        <di:waypoint x="568.0" y="298.0" />
+        <di:waypoint x="601.0" y="298.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow2_di" bpmnElement="Flow2">
+        <di:waypoint x="757.0" y="298.0" />
+        <di:waypoint x="877.0" y="298.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow3_di" bpmnElement="Flow3">
+        <di:waypoint x="925.0" y="298.0" />
+        <di:waypoint x="1045.0" y="298.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="915.0" y="279.0" width="140" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow4_di" bpmnElement="Flow4">
+        <di:waypoint x="925.0" y="298.0" />
+        <di:waypoint x="985.0" y="298.0" />
+        <di:waypoint x="985.0" y="452.0" />
+        <di:waypoint x="1045.0" y="452.0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="943.0" y="360.0" width="140" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow5_di" bpmnElement="Flow5">
+        <di:waypoint x="1201.0" y="298.0" />
+        <di:waypoint x="1234.0" y="298.0" />
+        <di:waypoint x="1234.0" y="144.0" />
+        <di:waypoint x="1267.0" y="144.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow6_di" bpmnElement="Flow6">
+        <di:waypoint x="1201.0" y="452.0" />
+        <di:waypoint x="1267.0" y="452.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow7_di" bpmnElement="Flow7">
+        <di:waypoint x="1423.0" y="144.0" />
+        <di:waypoint x="1549.0" y="144.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow8_di" bpmnElement="Flow8">
+        <di:waypoint x="1423.0" y="452.0" />
+        <di:waypoint x="1549.0" y="452.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="217.0" y="126.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="151.0" y="169.0" width="168" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="send_di" bpmnElement="send">
+        <dc:Bounds x="379.0" y="111.0" width="156" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recv_di" bpmnElement="recv">
+        <dc:Bounds x="601.0" y="265.0" width="156" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="valid_di" bpmnElement="valid">
+        <dc:Bounds x="877.0" y="274.0" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="817.0" y="329.0" width="168" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ack_di" bpmnElement="ack">
+        <dc:Bounds x="1045.0" y="265.0" width="156" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="error_di" bpmnElement="error">
+        <dc:Bounds x="1045.0" y="419.0" width="156" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="mark_di" bpmnElement="mark">
+        <dc:Bounds x="1267.0" y="111.0" width="156" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="retry_di" bpmnElement="retry">
+        <dc:Bounds x="1267.0" y="419.0" width="156" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="1549.0" y="126.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1483.0" y="169.0" width="168" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="later_di" bpmnElement="later">
+        <dc:Bounds x="1549.0" y="434.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1483.0" y="477.0" width="168" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

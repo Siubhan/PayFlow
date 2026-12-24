@@ -1,0 +1,2203 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PayFlow gateway",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Health check",
+        "operationId": "get_healthz",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Current actor",
+        "operationId": "get_api_me",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/api/payments": {
+      "post": {
+        "summary": "Create payment",
+        "operationId": "post_api_payments",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List merchant payments",
+        "operationId": "get_api_payments",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "order_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/payments/{payment_id}": {
+      "get": {
+        "summary": "Read payment",
+        "operationId": "get_api_payments_payment_id",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/payments/{payment_id}/operations": {
+      "post": {
+        "summary": "Accept payment operation",
+        "operationId": "post_api_payments_payment_id_operations",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandCreate"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Operation history",
+        "operationId": "get_api_payments_payment_id_operations",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/operations/{operation_id}": {
+      "get": {
+        "summary": "Read operation",
+        "operationId": "get_api_operations_operation_id",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/payments/{payment_id}/journal": {
+      "get": {
+        "summary": "Journal of confirmed payment operations",
+        "operationId": "get_api_payments_payment_id_journal",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/reconciliation": {
+      "post": {
+        "summary": "Import provider register and compare",
+        "operationId": "post_api_reconciliation",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconciliationImport"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List reconciliation batches",
+        "operationId": "get_api_reconciliation",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/reconciliation/{batch_id}/results": {
+      "get": {
+        "summary": "List reconciliation differences",
+        "operationId": "get_api_reconciliation_batch_id_results",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/reconciliation/{batch_id}/summary": {
+      "get": {
+        "summary": "Totals by merchant and currency",
+        "operationId": "get_api_reconciliation_batch_id_summary",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/reconciliation/register": {
+      "get": {
+        "summary": "Download simulator register",
+        "operationId": "get_api_reconciliation_register",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period_from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "period_to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/reconciliation/results/{result_id}/resolutions": {
+      "post": {
+        "summary": "Record decision",
+        "operationId": "post_api_reconciliation_results_result_id_resolutions",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolutionView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolutionCreate"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Read resolution history",
+        "operationId": "get_api_reconciliation_results_result_id_resolutions",
+        "security": [
+          {
+            "merchantBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolutionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/internal/provider-events": {
+      "post": {
+        "summary": "Receive signed provider notification",
+        "operationId": "post_internal_provider_events",
+        "security": [
+          {
+            "eventSignature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Event-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed or accepted result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or inconsistent state"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderEvent"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Ack": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "Ack",
+        "type": "object"
+      },
+      "MeView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "merchant",
+              "finance"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "merchant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant Id"
+          }
+        },
+        "required": [
+          "id",
+          "login",
+          "role",
+          "merchant_id"
+        ],
+        "title": "MeView",
+        "type": "object"
+      },
+      "PaymentView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "merchant_id": {
+            "format": "uuid",
+            "title": "Merchant Id",
+            "type": "string"
+          },
+          "order_ref": {
+            "title": "Order Ref",
+            "type": "string"
+          },
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "authorized_minor": {
+            "title": "Authorized Minor",
+            "type": "integer"
+          },
+          "captured_minor": {
+            "title": "Captured Minor",
+            "type": "integer"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          },
+          "pending_refund_minor": {
+            "title": "Pending Refund Minor",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "CREATED",
+              "AUTHORIZED",
+              "CAPTURED",
+              "VOIDED",
+              "EXPIRED",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "authorization_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorization Expires At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "merchant_id",
+          "order_ref",
+          "amount_minor",
+          "currency_code",
+          "authorized_minor",
+          "captured_minor",
+          "refunded_minor",
+          "pending_refund_minor",
+          "status",
+          "authorization_expires_at",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PaymentView",
+        "type": "object"
+      },
+      "PaymentCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "order_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Order Ref",
+            "type": "string"
+          },
+          "amount_minor": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_ref",
+          "amount_minor",
+          "currency_code"
+        ],
+        "title": "PaymentCreate",
+        "type": "object"
+      },
+      "PaymentList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "PaymentList",
+        "type": "object"
+      },
+      "OperationView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "payment_id": {
+            "format": "uuid",
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "AUTHORIZE",
+              "CAPTURE",
+              "VOID",
+              "REFUND"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ACCEPTED",
+              "PENDING",
+              "SUCCEEDED",
+              "FAILED"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "provider_operation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Operation Id"
+          },
+          "provider_occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Occurred At"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "required": [
+          "id",
+          "payment_id",
+          "kind",
+          "currency_code",
+          "amount_minor",
+          "state",
+          "provider_operation_id",
+          "provider_occurred_at",
+          "failure_code",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "OperationView",
+        "type": "object"
+      },
+      "CommandCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "AUTHORIZE",
+              "CAPTURE",
+              "VOID",
+              "REFUND"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "amount_minor": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "enum": [
+                  "test_ok",
+                  "test_declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Token"
+          },
+          "scenario": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "decline",
+              "lost_response",
+              "duplicate_event"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "amount_minor"
+        ],
+        "title": "CommandCreate",
+        "type": "object"
+      },
+      "OperationList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OperationView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "OperationList",
+        "type": "object"
+      },
+      "JournalEntryView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "postings": {
+            "items": {
+              "$ref": "#/components/schemas/JournalPostingView"
+            },
+            "title": "Postings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "operation_id",
+          "currency_code",
+          "occurred_at",
+          "postings"
+        ],
+        "title": "JournalEntryView",
+        "type": "object"
+      },
+      "JournalPostingView": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "enum": [
+              "PROVIDER_CLEARING",
+              "MERCHANT_CLEARING"
+            ],
+            "title": "Account",
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "D",
+              "C"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account",
+          "side",
+          "amount_minor"
+        ],
+        "title": "JournalPostingView",
+        "type": "object"
+      },
+      "JournalList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "JournalList",
+        "type": "object"
+      },
+      "BatchView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "period_from": {
+            "format": "date-time",
+            "title": "Period From",
+            "type": "string"
+          },
+          "period_to": {
+            "format": "date-time",
+            "title": "Period To",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "period_from",
+          "period_to",
+          "created_at"
+        ],
+        "title": "BatchView",
+        "type": "object"
+      },
+      "ReconciliationImport": {
+        "additionalProperties": false,
+        "properties": {
+          "period_from": {
+            "format": "date-time",
+            "title": "Period From",
+            "type": "string"
+          },
+          "period_to": {
+            "format": "date-time",
+            "title": "Period To",
+            "type": "string"
+          },
+          "csv": {
+            "maxLength": 400000,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period_from",
+          "period_to",
+          "csv"
+        ],
+        "title": "ReconciliationImport",
+        "type": "object"
+      },
+      "BatchList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BatchView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "BatchList",
+        "type": "object"
+      },
+      "ResultView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "provider_operation_id": {
+            "format": "uuid",
+            "title": "Provider Operation Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "result": {
+            "enum": [
+              "MATCHED",
+              "MISSING_EXTERNAL",
+              "MISSING_INTERNAL",
+              "ATTRIBUTE_MISMATCH"
+            ],
+            "title": "Result",
+            "type": "string"
+          },
+          "difference": {
+            "additionalProperties": true,
+            "title": "Difference",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "provider_operation_id",
+          "operation_id",
+          "result",
+          "difference",
+          "created_at"
+        ],
+        "title": "ResultView",
+        "type": "object"
+      },
+      "ResultList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResultView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "ResultList",
+        "type": "object"
+      },
+      "SummaryRow": {
+        "additionalProperties": false,
+        "properties": {
+          "merchant_code": {
+            "title": "Merchant Code",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "internal_captures": {
+            "title": "Internal Captures",
+            "type": "integer"
+          },
+          "internal_refunds": {
+            "title": "Internal Refunds",
+            "type": "integer"
+          },
+          "internal_net": {
+            "title": "Internal Net",
+            "type": "integer"
+          },
+          "external_captures": {
+            "title": "External Captures",
+            "type": "integer"
+          },
+          "external_refunds": {
+            "title": "External Refunds",
+            "type": "integer"
+          },
+          "external_net": {
+            "title": "External Net",
+            "type": "integer"
+          },
+          "internal_count": {
+            "title": "Internal Count",
+            "type": "integer"
+          },
+          "external_count": {
+            "title": "External Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "merchant_code",
+          "currency_code",
+          "internal_captures",
+          "internal_refunds",
+          "internal_net",
+          "external_captures",
+          "external_refunds",
+          "external_net",
+          "internal_count",
+          "external_count"
+        ],
+        "title": "SummaryRow",
+        "type": "object"
+      },
+      "ReconciliationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryRow"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "counts",
+          "totals"
+        ],
+        "title": "ReconciliationSummary",
+        "type": "object"
+      },
+      "ResolutionView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "result_id": {
+            "format": "uuid",
+            "title": "Result Id",
+            "type": "string"
+          },
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "INVESTIGATE",
+              "CLOSED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "result_id",
+          "actor_id",
+          "decision",
+          "comment",
+          "created_at"
+        ],
+        "title": "ResolutionView",
+        "type": "object"
+      },
+      "ResolutionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "INVESTIGATE",
+              "CLOSED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "comment": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "comment"
+        ],
+        "title": "ResolutionCreate",
+        "type": "object"
+      },
+      "ResolutionList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResolutionView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "ResolutionList",
+        "type": "object"
+      },
+      "ProviderResult": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "gateway_operation_id": {
+            "format": "uuid",
+            "title": "Gateway Operation Id",
+            "type": "string"
+          },
+          "gateway_payment_id": {
+            "format": "uuid",
+            "title": "Gateway Payment Id",
+            "type": "string"
+          },
+          "merchant_code": {
+            "title": "Merchant Code",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "AUTHORIZE",
+              "CAPTURE",
+              "VOID",
+              "REFUND"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "amount_minor": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "SUCCEEDED",
+              "FAILED"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "authorization_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Authorization Expires At"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Failure Code"
+          }
+        },
+        "required": [
+          "id",
+          "gateway_operation_id",
+          "gateway_payment_id",
+          "merchant_code",
+          "kind",
+          "amount_minor",
+          "currency_code",
+          "state",
+          "occurred_at"
+        ],
+        "title": "ProviderResult",
+        "type": "object"
+      },
+      "ProviderEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ProviderResult"
+          }
+        },
+        "required": [
+          "event_id",
+          "result"
+        ],
+        "title": "ProviderEvent",
+        "type": "object"
+      },
+      "ProviderCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "gateway_operation_id": {
+            "format": "uuid",
+            "title": "Gateway Operation Id",
+            "type": "string"
+          },
+          "gateway_payment_id": {
+            "format": "uuid",
+            "title": "Gateway Payment Id",
+            "type": "string"
+          },
+          "merchant_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Merchant Code",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "payment_amount_minor": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "title": "Payment Amount Minor",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "AUTHORIZE",
+              "CAPTURE",
+              "VOID",
+              "REFUND"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "amount_minor": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "enum": [
+                  "test_ok",
+                  "test_declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Token"
+          },
+          "scenario": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "decline",
+              "lost_response",
+              "duplicate_event"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gateway_operation_id",
+          "gateway_payment_id",
+          "merchant_code",
+          "currency_code",
+          "payment_amount_minor",
+          "kind",
+          "amount_minor"
+        ],
+        "title": "ProviderCommand",
+        "type": "object"
+      },
+      "ProviderPaymentView": {
+        "additionalProperties": false,
+        "properties": {
+          "gateway_payment_id": {
+            "format": "uuid",
+            "title": "Gateway Payment Id",
+            "type": "string"
+          },
+          "merchant_code": {
+            "title": "Merchant Code",
+            "type": "string"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "CREATED",
+              "AUTHORIZED",
+              "CAPTURED",
+              "VOIDED",
+              "EXPIRED",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "authorized_minor": {
+            "title": "Authorized Minor",
+            "type": "integer"
+          },
+          "captured_minor": {
+            "title": "Captured Minor",
+            "type": "integer"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "required": [
+          "gateway_payment_id",
+          "merchant_code",
+          "currency_code",
+          "status",
+          "authorized_minor",
+          "captured_minor",
+          "refunded_minor",
+          "expires_at"
+        ],
+        "title": "ProviderPaymentView",
+        "type": "object"
+      },
+      "MerchantEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "payment_id": {
+            "format": "uuid",
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "payment_version": {
+            "title": "Payment Version",
+            "type": "integer"
+          },
+          "merchant_code": {
+            "title": "Merchant Code",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "CREATED",
+              "AUTHORIZED",
+              "CAPTURED",
+              "VOIDED",
+              "EXPIRED",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "operation_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ACCEPTED",
+                  "PENDING",
+                  "SUCCEEDED",
+                  "FAILED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation State"
+          },
+          "captured_minor": {
+            "title": "Captured Minor",
+            "type": "integer"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          },
+          "currency_code": {
+            "enum": [
+              "RUB",
+              "EUR"
+            ],
+            "title": "Currency Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "payment_id",
+          "payment_version",
+          "merchant_code",
+          "status",
+          "operation_id",
+          "operation_state",
+          "captured_minor",
+          "refunded_minor",
+          "currency_code"
+        ],
+        "title": "MerchantEvent",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "merchantBasic": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "providerBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "eventSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Event-Signature"
+      },
+      "merchantEventSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Event-Signature"
+      }
+    }
+  }
+}

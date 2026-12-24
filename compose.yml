@@ -1,0 +1,55 @@
+services:
+  gateway-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: payflow
+      POSTGRES_USER: payflow
+      POSTGRES_PASSWORD: ${PAYFLOW_GATEWAY_DB_PASSWORD:?run scripts/init_env.py}
+    volumes: [gateway-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payflow -d payflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  provider-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: provider
+      POSTGRES_USER: provider
+      POSTGRES_PASSWORD: ${PAYFLOW_PROVIDER_DB_PASSWORD:?run scripts/init_env.py}
+    volumes: [provider-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U provider -d provider"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  gateway:
+    build: .
+    command: ["python", "-m", "payflow.start", "gateway"]
+    environment:
+      PAYFLOW_GATEWAY_DSN: postgresql://payflow:${PAYFLOW_GATEWAY_DB_PASSWORD}@gateway-db:5432/payflow
+      PAYFLOW_PROVIDER_URL: http://provider:8805
+      PAYFLOW_PROVIDER_TOKEN: ${PAYFLOW_PROVIDER_TOKEN}
+      PAYFLOW_PROVIDER_SECRET: ${PAYFLOW_PROVIDER_SECRET}
+      PAYFLOW_MERCHANT_SECRET: ${PAYFLOW_MERCHANT_SECRET}
+      PAYFLOW_DEMO_PASSWORD: ${PAYFLOW_DEMO_PASSWORD}
+      PAYFLOW_BIND: 0.0.0.0
+    depends_on:
+      gateway-db: {condition: service_healthy}
+    ports: ["127.0.0.1:8804:8804"]
+  provider:
+    build: .
+    command: ["python", "-m", "payflow.start", "provider"]
+    environment:
+      PAYFLOW_PROVIDER_DSN: postgresql://provider:${PAYFLOW_PROVIDER_DB_PASSWORD}@provider-db:5432/provider
+      PAYFLOW_GATEWAY_URL: http://gateway:8804
+      PAYFLOW_PROVIDER_TOKEN: ${PAYFLOW_PROVIDER_TOKEN}
+      PAYFLOW_PROVIDER_SECRET: ${PAYFLOW_PROVIDER_SECRET}
+      PAYFLOW_MERCHANT_SECRET: ${PAYFLOW_MERCHANT_SECRET}
+      PAYFLOW_BIND: 0.0.0.0
+    depends_on:
+      provider-db: {condition: service_healthy}
+    ports: ["127.0.0.1:8805:8805"]
+volumes:
+  gateway-db:
+  provider-db:

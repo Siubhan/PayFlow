@@ -1,0 +1,18 @@
+Limit  (cost=5760.45..5766.20 rows=50 width=47) (actual time=21.106..23.336 rows=50 loops=1)
+  Buffers: shared hit=1969
+  ->  Gather Merge  (cost=5760.45..12525.21 rows=58824 width=47) (actual time=21.105..23.333 rows=50 loops=1)
+        Workers Planned: 1
+        Workers Launched: 1
+        Buffers: shared hit=1969
+        ->  Sort  (cost=4760.44..4907.50 rows=58824 width=47) (actual time=19.882..19.884 rows=50 loops=2)
+              Sort Key: created_at DESC, id
+              Sort Method: top-N heapsort  Memory: 28kB
+              Buffers: shared hit=1969
+              Worker 0:  Sort Method: top-N heapsort  Memory: 28kB
+              ->  Parallel Seq Scan on payment  (cost=0.00..2806.35 rows=58824 width=47) (actual time=0.009..13.042 rows=50000 loops=2)
+                    Filter: ((merchant_id = 'c7e7e6c3-ac08-4853-a82c-3d6f6e8cdf86'::uuid) AND (status = 'CREATED'::text))
+                    Buffers: shared hit=1924
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.060 ms
+Execution Time: 23.360 ms

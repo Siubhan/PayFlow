@@ -1,0 +1,8 @@
+Limit  (cost=0.42..5.09 rows=50 width=47) (actual time=0.026..0.035 rows=50 loops=1)
+  Buffers: shared hit=4
+  ->  Index Scan using payment_merchant_date on payment  (cost=0.42..9339.35 rows=100000 width=47) (actual time=0.026..0.031 rows=50 loops=1)
+        Index Cond: (merchant_id = 'c7e7e6c3-ac08-4853-a82c-3d6f6e8cdf86'::uuid)
+        Filter: (status = 'CREATED'::text)
+        Buffers: shared hit=4
+Planning Time: 0.054 ms
+Execution Time: 0.041 ms
