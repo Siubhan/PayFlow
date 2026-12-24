@@ -39,7 +39,8 @@ E=[
 ]
 PROVIDER={'provider_payment':'PK gateway_payment_id|merchant_code, currency_code|amount, authorized, captured, refunded|status, expires_at',
  'provider_operation':'PK id|UQ gateway_operation_id|FK gateway_payment_id|request_digest, kind, amount|state, result, occurred_at',
- 'provider_event':'PK id|UQ FK provider_operation_id|body, attempts, available_at|lease_token, lease_until, delivered_at'}
+ 'provider_event':'PK id|UQ FK provider_operation_id|body, attempts, available_at|lease_token, lease_until, delivered_at|duplicate_delivery',
+ 'merchant_demo_event':'PK event_id|digest, body, received_at'}
 PE=[('provider_payment','provider_operation','1 : 0..*'),('provider_operation','provider_event','1 : 0..1')]
 def make(name,title,all_nodes,nodes,edges):
     out=['digraph ERD {','graph [rankdir=LR,bgcolor="#f7f9fc",pad=.25,nodesep=.35,ranksep=.9,labelloc=t,fontname="DejaVu Sans",fontsize=20,label="'+title+'"];',
