@@ -12,6 +12,8 @@
 - [Функциональные и нефункциональные требования](docs/requirements.md)
 - [Правила и состояния платежей](docs/payment-model.md)
 - [Финансовый журнал и сверка](docs/reconciliation.md)
+- [BPMN](docs/bpmn/README.md)
+- [ERD и физическая модель](docs/erd/README.md)
 
 ## План
 

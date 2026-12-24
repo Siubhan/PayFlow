@@ -1,0 +1,10 @@
+digraph ERD {
+graph [rankdir=LR,bgcolor="#f7f9fc",pad=.25,nodesep=.35,ranksep=.9,labelloc=t,fontname="DejaVu Sans",fontsize=20,label="Симулятор · Независимая БД"];
+node [shape=plain,fontname="DejaVu Sans"];
+edge [color="#5c748a",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+provider_payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>provider_payment</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK gateway_payment_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">merchant_code, currency_code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">amount, authorized, captured, refunded</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">status, expires_at</TD></TR></TABLE>>];
+provider_operation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>provider_operation</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ gateway_operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK gateway_payment_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">request_digest, kind, amount</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">state, result, occurred_at</TD></TR></TABLE>>];
+provider_event [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>provider_event</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ FK provider_operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">body, attempts, available_at</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">lease_token, lease_until, delivered_at</TD></TR></TABLE>>];
+provider_payment -> provider_operation [label="1 : 0..*"];
+provider_operation -> provider_event [label="1 : 0..1"];
+}

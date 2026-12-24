@@ -1,0 +1,32 @@
+digraph ERD {
+graph [rankdir=LR,bgcolor="#f7f9fc",pad=.25,nodesep=.35,ranksep=.9,labelloc=t,fontname="DejaVu Sans",fontsize=20,label="PayFlow · Платежи и доставка"];
+node [shape=plain,fontname="DejaVu Sans"];
+edge [color="#5c748a",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+currency [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>currency</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">minor_unit</TD></TR></TABLE>>];
+merchant [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>merchant</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">name, active</TD></TR></TABLE>>];
+actor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>actor</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ login</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">password_hash, role</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK merchant_id (nullable)</TD></TR></TABLE>>];
+payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>payment</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK merchant_id, currency_code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ merchant_id + order_ref</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">amount, authorized, captured</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">refunded, pending_refund</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">status, version, timestamps</TD></TR></TABLE>>];
+creation_request [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>creation_request</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK merchant_id + idempotency_key</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK payment_id + merchant + currency</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">request_digest</TD></TR></TABLE>>];
+operation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>operation</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK payment_id + merchant + currency</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ merchant + kind + key</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">kind, state, amount</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">request_digest, request_body</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ provider_operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">provider timestamps, failure_code</TD></TR></TABLE>>];
+provider_command [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>provider_command</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK/FK operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">attempts, available_at</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">lease_token, lease_until</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">done_at, last_error</TD></TR></TABLE>>];
+provider_inbox [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>provider_inbox</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK event_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK operation_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">digest, body, result</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">received_at, processed_at</TD></TR></TABLE>>];
+merchant_event [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>merchant_event</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK payment_id, operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ payment_id + version</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">body, attempts, lease, delivered_at</TD></TR></TABLE>>];
+journal_entry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>journal_entry</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ FK op + merchant + currency</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">occurred_at, created_at</TD></TR></TABLE>>];
+journal_posting [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>journal_posting</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK entry_id + account</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK entry_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">side, amount_minor</TD></TR></TABLE>>];
+audit_log [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>audit_log</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK actor_id, payment_id, operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">action, outcome, created_at</TD></TR></TABLE>>];
+merchant -> actor [label="1 : 0..*"];
+merchant -> payment [label="1 : 0..*"];
+currency -> payment [label="1 : 0..*"];
+merchant -> creation_request [label="1 : 0..*"];
+payment -> creation_request [label="1 : 0..*"];
+payment -> operation [label="1 : 0..*"];
+operation -> provider_command [label="1 : 0..1"];
+operation -> provider_inbox [label="0..1 : 0..*"];
+payment -> merchant_event [label="1 : 0..*"];
+operation -> merchant_event [label="0..1 : 0..*"];
+operation -> journal_entry [label="1 : 0..1"];
+journal_entry -> journal_posting [label="1 : 2"];
+actor -> audit_log [label="0..1 : 0..*"];
+payment -> audit_log [label="0..1 : 0..*"];
+operation -> audit_log [label="0..1 : 0..*"];
+}

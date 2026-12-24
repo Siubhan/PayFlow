@@ -1,0 +1,29 @@
+digraph ERD {
+graph [rankdir=LR,bgcolor="#f7f9fc",pad=.25,nodesep=.35,ranksep=.9,labelloc=t,fontname="DejaVu Sans",fontsize=20,label="PayFlow · Финансовая сверка"];
+node [shape=plain,fontname="DejaVu Sans"];
+edge [color="#5c748a",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+currency [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>currency</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">minor_unit</TD></TR></TABLE>>];
+merchant [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>merchant</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">name, active</TD></TR></TABLE>>];
+actor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>actor</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ login</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">password_hash, role</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK merchant_id (nullable)</TD></TR></TABLE>>];
+payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>payment</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK merchant_id, currency_code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ merchant_id + order_ref</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">amount, authorized, captured</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">refunded, pending_refund</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">status, version, timestamps</TD></TR></TABLE>>];
+operation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>operation</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK payment_id + merchant + currency</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ merchant + kind + key</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">kind, state, amount</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">request_digest, request_body</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ provider_operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">provider timestamps, failure_code</TD></TR></TABLE>>];
+journal_entry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>journal_entry</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ FK op + merchant + currency</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">occurred_at, created_at</TD></TR></TABLE>>];
+journal_posting [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>journal_posting</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK entry_id + account</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK entry_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">side, amount_minor</TD></TR></TABLE>>];
+reconciliation_batch [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>reconciliation_batch</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK imported_by</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">period_from, period_to, digest</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ period + digest</TD></TR></TABLE>>];
+reconciliation_row [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>reconciliation_row</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK batch_id + provider_operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK batch_id, currency_code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">merchant_code, kind, amount, occurred_at</TD></TR></TABLE>>];
+reconciliation_result [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>reconciliation_result</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK batch_id, operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ batch + provider_operation_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">result, difference, created_at</TD></TR></TABLE>>];
+reconciliation_resolution [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#92a9c2"><TR><TD BGCOLOR="#dcecfb"><B>reconciliation_resolution</B></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK result_id, actor_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">decision, comment, created_at</TD></TR></TABLE>>];
+merchant -> actor [label="1 : 0..*"];
+merchant -> payment [label="1 : 0..*"];
+currency -> payment [label="1 : 0..*"];
+payment -> operation [label="1 : 0..*"];
+operation -> journal_entry [label="1 : 0..1"];
+journal_entry -> journal_posting [label="1 : 2"];
+actor -> reconciliation_batch [label="1 : 0..*"];
+reconciliation_batch -> reconciliation_row [label="1 : 0..*"];
+currency -> reconciliation_row [label="1 : 0..*"];
+reconciliation_batch -> reconciliation_result [label="1 : 0..*"];
+operation -> reconciliation_result [label="0..1 : 0..*"];
+reconciliation_result -> reconciliation_resolution [label="1 : 0..*"];
+actor -> reconciliation_resolution [label="1 : 0..*"];
+}
