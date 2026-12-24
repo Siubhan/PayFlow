@@ -50,7 +50,7 @@ sequenceDiagram
     P-->>G: SUCCEEDED A
     G->>D: TX lock payment, apply once, journal + outbox
     P-->>G: Signed webhook A (может прийти раньше)
-    G->>D: Verify identical result; no duplicate journal
+    G->>D: Verify identical result, no duplicate journal
 ```
 
 ## S03. Два конкурирующих возврата
@@ -63,10 +63,10 @@ sequenceDiagram
     participant D as DB-G
     A->>G: REFUND 60000 (key A)
     B->>G: REFUND 60000 (key B)
-    G->>D: TX A: lock payment; captured=80000
-    G->>D: Reserve 60000; commit
+    G->>D: TX A: lock payment, captured=80000
+    G->>D: Reserve 60000, commit
     G-->>A: 202 A
-    G->>D: TX B: lock; remaining=20000
+    G->>D: TX B: lock, remaining=20000
     G-->>B: 409 insufficient refundable amount
     Note over G,D: Pending refunds reserve limit until definite result
 ```
