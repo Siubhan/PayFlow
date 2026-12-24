@@ -14,6 +14,9 @@
 - [Финансовый журнал и сверка](docs/reconciliation.md)
 - [BPMN](docs/bpmn/README.md)
 - [ERD и физическая модель](docs/erd/README.md)
+- [OpenAPI](docs/api/README.md)
+- [Диаграммы последовательностей](docs/sequence/README.md)
+- [Приёмочные сценарии](docs/acceptance.md)
 
 ## План
 
